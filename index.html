@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>森林裡的奇幻競賽 - 互動詞語自學網</title>
+    <style>
+        :root {
+            --primary-green: #4CAF50;
+            --light-green: #E8F5E9;
+            --accent-blue: #2196F3;
+            --correct-green: #2E7D32;
+            --wrong-red: #C62828;
+            --bg-color: #F9FBE7;
+            --text-color: #37474F;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 4px solid var(--primary-green);
+        }
+
+        h1 {
+            color: var(--primary-green);
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .author-note {
+            text-align: center;
+            font-style: italic;
+            color: #78909C;
+            margin-bottom: 30px;
+        }
+
+        /* 故事區 */
+        .story-content {
+            line-height: 2;
+            font-size: 1.2rem;
+            text-align: justify;
+            background: var(--light-green);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .blank {
+            display: inline-block;
+            min-width: 80px;
+            border-bottom: 2px dashed var(--accent-blue);
+            color: var(--accent-blue);
+            cursor: pointer;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 0 5px;
+        }
+
+        .blank.filled {
+            border-bottom: none;
+        }
+
+        .blank.correct { color: var(--correct-green); }
+        .blank.wrong { color: var(--wrong-red); text-decoration: line-through; }
+
+        /* 詞庫區 */
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #FFF9C4;
+            border-radius: 15px;
+            border: 2px solid #FBC02D;
+        }
+
+        .word-item {
+            padding: 8px 15px;
+            background: white;
+            border: 2px solid var(--accent-blue);
+            border-radius: 50px;
+            cursor: pointer;
+            color: var(--accent-blue);
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .word-item:hover {
+            background: var(--accent-blue);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .word-item.selected {
+            background: var(--accent-blue);
+            color: white;
+            box-shadow: 0 0 10px rgba(33, 150, 243, 0.5);
+        }
+
+        /* 詞語詳解區 */
+        #word-detail {
+            background: #E3F2FD;
+            border-left: 8px solid var(--accent-blue);
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .detail-title {
+            font-size: 1.4rem;
+            color: var(--accent-blue);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .detail-meaning { margin-bottom: 8px; }
+        .detail-example { color: #546E7A; font-size: 1rem; }
+
+        /* 按鈕區 */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-check { background-color: var(--primary-green); color: white; }
+        .btn-check:hover { background-color: #388E3C; }
+        .btn-reset { background-color: #BDBDBD; color: white; }
+
+        /* 插圖風格裝飾 */
+        .decoration {
+            display: flex;
+            justify-content: space-between;
+            font-size: 2rem;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌲 森林裡的奇幻競賽 🌲</h1>
+    <p class="author-note">親愛的小讀者，請點擊下方的語詞，閱讀它的奧祕，再將它放入故事中適合的位置吧！</p>
+
+    <!-- 詞語詳解 -->
+    <div id="word-detail">
+        <div class="detail-title" id="d-title">詞語名稱</div>
+        <div class="detail-meaning" id="d-meaning">解釋載入中...</div>
+        <div class="detail-example" id="d-example">例句載入中...</div>
+    </div>
+
+    <!-- 詞庫 -->
+    <div class="word-bank" id="word-bank">
+        <!-- 語詞會由 JS 生成 -->
+    </div>
+
+    <!-- 故事內容 -->
+    <div class="story-content" id="story">
+        在蔚藍的天空下，森林運動會正式揭開了序幕。小猴子皮皮 <span class="blank" data-answer="率先">（點擊填空）</span> 跳上起跑線，展現出志在必得的氣勢。隨著鳴槍一響，獵豹阿飛以 <span class="blank" data-answer="迅速">（點擊填空）</span> 的身影掠過草地，彷彿一道金色的閃電。山谷間，清涼的微風在密葉中 <span class="blank" data-answer="穿梭">（點擊填空）</span> ，為汗流浹背的選手們加油打氣。<br><br>
+        這不僅是一場體力的 <span class="blank" data-answer="較量">（點擊填空）</span> ，更是意志的考驗。看著大家在賽道上激烈 <span class="blank" data-answer="競逐">（點擊填空）</span> ，小鹿卻意外地在森林深處 <span class="blank" data-answer="遭遇">（點擊填空）</span> 了陡峭的泥濘路段。此時，松鼠美美發現遺落了重要的接力棒，不得不緊急 <span class="blank" data-answer="折返">（點擊填空）</span> 起點。<br><br>
+        正當大家快要接近終點時，平日行動最慢的小蝸牛才 <span class="blank" data-answer="姍姍來遲">（點擊填空）</span> 地出現在遠方的地平線上。儘管太陽快下山了，他依然堅持不懈，直到最後終於 <span class="blank" data-answer="抵達">（點擊填空）</span> 了大橡樹下。<br><br>
+        終點線上，智慧老象語重心長地說：「我們不該只用速度來 <span class="blank" data-answer="評斷">（點擊填空）</span> 一個人的優劣。」在一個 <span class="blank" data-answer="普通人">（點擊填空）</span> 眼中，這或許只是一場簡單的遊戲，但在森林居民心中，這場比賽的真正的 <span class="blank" data-answer="價值">（點擊填空）</span> 在於那份永不放棄的精神。連平日最驕傲的阿飛也不得不 <span class="blank" data-answer="承認">（點擊填空）</span> ，這場比賽讓他學到了比冠軍更重要的事。
+    </div>
+
+    <div class="controls">
+        <button class="btn-check" onclick="checkAnswers()">核對答案</button>
+        <button class="btn-reset" onclick="resetGame()">重新挑戰</button>
+    </div>
+
+    <div class="decoration">
+        <span>🏃‍♂️</span><span>🌳</span><span>🐢</span><span>🐿️</span><span>🏁</span>
+    </div>
+</div>
+
+<script>
+    const vocabulary = [
+        { word: "姍姍來遲", meaning: "形容女子遲步緩來的樣子。後用來形容人不依時赴會，害人苦等。", example: "工作人員苦候了三小時，這位大牌明星才姍姍來遲。" },
+        { word: "抵達", meaning: "到達。", example: "經過一段長途飛行後，我們終於抵達美國了。" },
+        { word: "迅速", meaning: "速度很快。", example: "這項新產品能迅速拓展國際市場，行銷團隊的努力功不可沒。" },
+        { word: "折返", meaning: "半途轉回。", example: "登山隊因遇暴雨而取消原定計畫，決定折返基地。" },
+        { word: "率先", meaning: "首先、第一個。", example: "每當有慈善捐款或義賣活動時，里長都率先響應。" },
+        { word: "穿梭", meaning: "往來次數頻繁。", example: "十字路口有許多車輛來往穿梭，過馬路之前一定要遵守「停、看、聽」的原則。" },
+        { word: "較量", meaning: "以競賽的方式來比較本領或實力的高下。", example: "他們都自認為棋藝高超，即將在這次比賽中較量一番。" },
+        { word: "競逐", meaning: "⑴競爭、角逐。⑵爭相追逐。", example: "⑴他有意競逐下一屆的立法委員。⑵小朋友們在草地上相互競逐，好開心。" },
+        { word: "遭遇", meaning: "⑴遭逢、遇上。⑵遇到的事情。", example: "⑴表哥出國旅遊時遭遇了不少有趣的事情。⑵他一生坎坷的遭遇，令人十分同情。" },
+        { word: "評斷", meaning: "評議決斷。", example: "我們不能因為他一時的失誤，便評斷他的功過。" },
+        { word: "普通人", meaning: "無特殊身分或階級的一般人。", example: "公眾人物私底下的生活和普通人一樣，並無特殊之處。" },
+        { word: "價值", meaning: "⑴意義、作用。⑵泛稱物品的價格、代價。", example: "⑴這批老照片對於考察社會生活型態，具有很高的參考價值。" },
+        { word: "承認", meaning: "⑴供認、招認。⑵接納、認可。", example: "⑴弟弟向爸爸承認，桌上的花瓶是他打破的。⑵南極是世界各國都承認的非核武區。" }
+    ];
+
+    let selectedWord = null;
+
+    // 初始化詞庫（打亂順序）
+    function initWordBank() {
+        const bank = document.getElementById('word-bank');
+        bank.innerHTML = '';
+        const shuffled = [...vocabulary].sort(() => Math.random() - 0.5);
+        
+        shuffled.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'word-item';
+            div.innerText = item.word;
+            div.onclick = () => selectWord(item, div);
+            bank.appendChild(div);
+        });
+    }
+
+    // 選擇詞語
+    function selectWord(item, element) {
+        selectedWord = item.word;
+        
+        // UI 反饋
+        document.querySelectorAll('.word-item').forEach(el => el.classList.remove('selected'));
+        element.classList.add('selected');
+
+        // 顯示詳解
+        const detail = document.getElementById('word-detail');
+        detail.style.display = 'block';
+        document.getElementById('d-title').innerText = item.word;
+        document.getElementById('d-meaning').innerText = "💡 解釋：" + item.meaning;
+        document.getElementById('d-example').innerText = "📝 例句：" + item.example;
+    }
+
+    // 填入空格
+    document.querySelectorAll('.blank').forEach(blank => {
+        blank.onclick = function() {
+            if (selectedWord) {
+                this.innerText = selectedWord;
+                this.classList.add('filled');
+                this.style.color = 'var(--accent-blue)';
+            }
+        };
+    });
+
+    // 核對答案
+    function checkAnswers() {
+        let allCorrect = true;
+        document.querySelectorAll('.blank').forEach(blank => {
+            const answer = blank.getAttribute('data-answer');
+            const currentText = blank.innerText;
+
+            if (currentText === answer) {
+                blank.classList.remove('wrong');
+                blank.classList.add('correct');
+            } else {
+                blank.classList.remove('correct');
+                blank.classList.add('wrong');
+                allCorrect = false;
+            }
+        });
+
+        if (allCorrect) {
+            alert("太棒了！你完美理解了這些詞語！🎉");
+        } else {
+            alert("有一部分填錯了喔，再觀察看看故事的上下文！💪");
+        }
+    }
+
+    // 重置
+    function resetGame() {
+        document.querySelectorAll('.blank').forEach(blank => {
+            blank.innerText = "（點擊填空）";
+            blank.classList.remove('filled', 'correct', 'wrong');
+            blank.style.color = 'var(--accent-blue)';
+        });
+        document.getElementById('word-detail').style.display = 'none';
+        initWordBank();
+        selectedWord = null;
+    }
+
+    window.onload = initWordBank;
+</script>
+
+</body>
+</html>
